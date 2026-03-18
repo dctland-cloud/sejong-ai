@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html lang="ko" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>세종시 AI 행정혁신 | 2026 Action Learning</title>
+<link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.8/dist/web/variable/pretendardvariable.css"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/studio-freight/lenis@1.0.29/bundled/lenis.min.js"></script>
+<style>
+:root{
+  --bg:#060d1b;--bg-card:rgba(15,25,50,0.55);--bg-glass:rgba(255,255,255,0.04);
+  --grad-start:#3b82f6;--grad-end:#22d3ee;--accent:#22d3ee;--purple:#a78bfa;
+  --text-main:#eef2ff;--text-body:#c7d2e8;--text-sub:#8899b8;
+  --border:rgba(255,255,255,0.08);--border-hover:rgba(34,211,238,0.4);
+  --glow-cyan:rgba(34,211,238,0.25);--glow-blue:rgba(59,130,246,0.2);
+  --font-kr:'Pretendard Variable',-apple-system,sans-serif;--font-en:'Inter',sans-serif;
+  --node-color:34,211,238;--node-line:255,255,255;--cursor-dot-bg:#fff;
+  --marquee-color:rgba(255,255,255,0.015);--noise-opacity:0.035;
+  --slot-grad:linear-gradient(180deg,#fff 20%,var(--accent));
+  --card-shadow-hover:0 0 40px var(--glow-cyan),0 20px 60px rgba(0,0,0,0.4);
+  --footer-bg:rgba(6,13,27,0.9);
+}
+html[data-theme="light"]{
+  --bg:#f0f4f8;--bg-card:rgba(255,255,255,0.75);--bg-glass:rgba(0,0,0,0.02);
+  --grad-start:#2563eb;--grad-end:#0891b2;--accent:#0891b2;--purple:#7c3aed;
+  --text-main:#0f172a;--text-body:#334155;--text-sub:#64748b;
+  --border:rgba(0,0,0,0.08);--border-hover:rgba(8,145,178,0.4);
+  --glow-cyan:rgba(8,145,178,0.15);--glow-blue:rgba(37,99,235,0.12);
+  --node-color:8,145,178;--node-line:0,0,0;--cursor-dot-bg:#0f172a;
+  --marquee-color:rgba(0,0,0,0.025);--noise-opacity:0.02;
+  --slot-grad:linear-gradient(180deg,#0f172a 20%,var(--accent));
+  --card-shadow-hover:0 0 30px var(--glow-cyan),0 20px 50px rgba(0,0,0,0.08);
+  --footer-bg:rgba(240,244,248,0.95);
+}
+html.lenis{height:auto}.lenis.lenis-smooth{scroll-behavior:auto}.lenis.lenis-stopped{overflow:hidden}
+*{box-sizing:border-box;cursor:none !important;margin:0;padding:0}
+body{background:var(--bg);color:var(--text-main);font-family:var(--font-kr);overflow-x:hidden;line-height:1.7}
+
+.noise{position:fixed;top:0;left:0;width:100vw;height:100vh;pointer-events:none;z-index:9996;opacity:var(--noise-opacity);background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.7' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+
+/* 커스텀 커서 */
+.cursor-dot{width:8px;height:8px;background:var(--cursor-dot-bg);border-radius:50%;position:fixed;pointer-events:none;z-index:9999;transform:translate(-50%,-50%)}
+.cursor-outline{width:40px;height:40px;border:1.5px solid rgba(34,211,238,0.6);border-radius:50%;position:fixed;pointer-events:none;z-index:9998;transform:translate(-50%,-50%);transition:width .3s cubic-bezier(.16,1,.3,1),height .3s cubic-bezier(.16,1,.3,1),background .3s,border-color .3s}
+.cursor-active .cursor-outline{width:64px;height:64px;background:rgba(34,211,238,0.08);border-color:var(--accent);backdrop-filter:blur(2px)}
+
+/* 캔버스 */
+#trailCanvas{position:fixed;top:0;left:0;width:100vw;height:100vh;pointer-events:none;z-index:3}
+#nodeCanvas{position:fixed;top:0;left:0;width:100vw;height:100vh;pointer-events:none;z-index:-2;opacity:.7}
+.marquee-bg{position:fixed;top:50%;left:0;width:200vw;transform:translateY(-50%);white-space:nowrap;pointer-events:none;z-index:-1;font-family:var(--font-en);font-weight:900;font-size:16vw;color:var(--marquee-color);text-transform:uppercase;user-select:none;will-change:transform}
+
+.container{max-width:1400px;margin:0 auto;padding:0 48px;position:relative;z-index:10}
+.text-gradient{background:linear-gradient(135deg,var(--grad-start),var(--grad-end));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.font-en{font-family:var(--font-en)}
+.glass-glow{position:absolute;top:0;left:0;width:100%;height:100%;background:radial-gradient(circle at 50% 50%,rgba(255,255,255,.1),transparent 50%);opacity:0;transition:opacity .4s;pointer-events:none;mix-blend-mode:screen}
+.glow-card{position:relative;background:var(--bg-card);border:1px solid var(--border);border-radius:28px;backdrop-filter:blur(20px);overflow:hidden;transition:border-color .4s,box-shadow .4s}
+.glow-card:hover{border-color:var(--border-hover);box-shadow:var(--card-shadow-hover)}
+.glow-card:hover .glass-glow{opacity:1}
+
+/* ===== 히어로 ===== */
+.hero{height:100vh;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;position:relative}
+.hero-glow{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:70vw;height:70vw;background:radial-gradient(circle,rgba(59,130,246,.12) 0%,rgba(34,211,238,.06) 50%,transparent 70%);filter:blur(80px);pointer-events:none;z-index:-1}
+.hero-glow2{position:absolute;top:30%;right:10%;width:30vw;height:30vw;background:radial-gradient(circle,rgba(167,139,250,.1),transparent 70%);filter:blur(60px);pointer-events:none;z-index:-1}
+.badge-wrapper{position:relative;padding:20px;display:inline-block}
+.badge{display:inline-flex;align-items:center;gap:12px;background:rgba(34,211,238,.06);border:1px solid rgba(34,211,238,.25);color:var(--accent);padding:14px 30px;border-radius:50px;font-size:1.05rem;font-weight:600;letter-spacing:.04em;backdrop-filter:blur(12px);pointer-events:none}
+.badge .dot{width:10px;height:10px;background:var(--accent);border-radius:50%;box-shadow:0 0 16px var(--accent),0 0 40px rgba(34,211,238,.3);animation:pulse 2s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.5;transform:scale(.8)}}
+
+.hero h1{font-size:clamp(3rem,6.5vw,6.5rem);font-weight:900;line-height:1.1;letter-spacing:-.04em;margin:0 0 32px;opacity:0;transform:translateY(60px);min-height:2.4em}
+.typing-cursor{display:inline-block;width:4px;height:.85em;background:var(--accent);margin-left:3px;vertical-align:text-bottom;animation:cursor-blink 1s step-end infinite;box-shadow:0 0 10px var(--accent)}
+@keyframes cursor-blink{0%,100%{opacity:1}50%{opacity:0}}
+
+.hero p{font-size:1.3rem;color:var(--text-body);max-width:700px;margin:0 auto 64px;opacity:0;transform:translateY(30px);line-height:1.8}
+
+/* 슬롯 스탯 */
+.stats{display:flex;gap:24px;width:100%;max-width:1100px;justify-content:center;opacity:0;transform:translateY(50px)}
+.stat-item{flex:1;padding:36px 20px;border-radius:24px;position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:center}
+.stat-item:hover .glass-glow{opacity:1}
+.slot-container{height:80px;overflow:hidden;position:relative;font-size:4rem;font-family:var(--font-en);font-weight:800;color:transparent;background:var(--slot-grad);-webkit-background-clip:text;margin-bottom:8px}
+.slot-numbers{display:flex;flex-direction:column}
+.slot-num{height:80px;display:flex;align-items:center;justify-content:center}
+.stat-label{font-size:1rem;color:var(--text-body);font-weight:500}
+.stat-sublabel{font-size:.8rem;color:var(--text-sub);font-family:var(--font-en);margin-top:2px}
+
+/* ===== 3D 대시보드 ===== */
+.dashboard-section{padding:200px 0;min-height:150vh}
+.pin-wrapper{position:relative;width:100%;height:100vh;display:flex;flex-direction:column;justify-content:center;align-items:center}
+.dash-title-wrap{text-align:center;margin-bottom:50px}
+.dash-title-wrap h2{font-size:clamp(2.5rem,4.5vw,4rem);font-weight:900;letter-spacing:-.03em}
+.dash-title-wrap p{font-size:1.1rem;color:var(--text-sub);margin-top:12px}
+.dashboard-3d-container{width:100%;max-width:1200px;height:75vh;perspective:2000px;padding:0 40px}
+.dashboard-iframe-wrapper{width:100%;height:100%;background:var(--bg-card);border:1px solid var(--border);border-radius:28px;backdrop-filter:blur(30px);box-shadow:0 60px 120px rgba(0,0,0,.8),inset 0 2px 0 rgba(255,255,255,.1);overflow:hidden;display:flex;flex-direction:column;transform-style:preserve-3d;transform:rotateX(55deg) rotateZ(-8deg) translateY(200px) scale(.55);opacity:.2}
+.dashboard-header{height:44px;background:rgba(0,0,0,.5);border-bottom:1px solid rgba(255,255,255,.06);display:flex;align-items:center;padding:0 20px;gap:8px}
+.window-dot{width:12px;height:12px;border-radius:50%}
+.dot-r{background:#ff5f56}.dot-y{background:#ffbd2e}.dot-g{background:#27c93f}
+.dashboard-iframe{width:100%;height:calc(100% - 44px);border:none;background:#fff}
+
+/* ===== 참가자 ===== */
+.participants-section{padding:150px 0}
+.section-title-wrap{text-align:center;margin-bottom:60px}
+.section-title-wrap h2{font-size:clamp(2.5rem,4.5vw,4rem);font-weight:900;letter-spacing:-.03em;margin-bottom:16px}
+.section-title-wrap p{font-size:1.15rem;color:var(--text-body)}
+.filter-bar{display:flex;justify-content:center;gap:14px;margin-bottom:48px;flex-wrap:wrap}
+.filter-btn{padding:12px 28px;border:1px solid rgba(255,255,255,.1);border-radius:50px;background:transparent;color:var(--text-body);font-size:15px;font-weight:600;cursor:none !important;transition:all .3s;font-family:inherit}
+.filter-btn.active{background:linear-gradient(135deg,var(--grad-start),var(--accent));color:#fff;border-color:transparent;box-shadow:0 4px 24px var(--glow-blue)}
+.filter-btn:hover:not(.active){border-color:var(--accent);color:var(--accent)}
+.p-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;max-width:1300px;margin:0 auto;padding:0 48px}
+.p-card{padding:36px 30px;position:relative}
+.p-card-header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:16px}
+.p-card-num{font-size:14px;color:var(--accent);font-weight:800;font-family:var(--font-en)}
+.p-status{font-size:12px;padding:5px 14px;border-radius:20px;font-weight:700;letter-spacing:.02em}
+.p-status.submitted{background:rgba(34,211,238,.12);color:var(--accent);border:1px solid rgba(34,211,238,.2)}
+.p-status.incomplete{background:rgba(251,191,36,.1);color:#fbbf24;border:1px solid rgba(251,191,36,.2)}
+.p-status.pivot{background:rgba(248,113,113,.1);color:#f87171;border:1px solid rgba(248,113,113,.2)}
+.p-status.joint{background:rgba(167,139,250,.1);color:var(--purple);border:1px solid rgba(167,139,250,.2)}
+.p-name{font-size:22px;font-weight:800;margin-bottom:6px;color:#fff}
+.p-org{font-size:13px;color:var(--text-sub);margin-bottom:16px;font-weight:500}
+.p-task{font-size:15px;font-weight:600;margin-bottom:16px;line-height:1.6;color:var(--text-body)}
+.p-metrics{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap}
+.p-metric{font-size:12px;color:var(--text-sub);padding:6px 12px;background:rgba(255,255,255,.03);border-radius:8px;border:1px solid rgba(255,255,255,.05)}
+.p-metric strong{color:var(--accent);font-weight:700}
+.p-tools{display:flex;gap:8px;flex-wrap:wrap}
+.p-tool{font-size:11px;padding:5px 12px;border-radius:12px;background:rgba(59,130,246,.08);color:var(--text-body);border:1px solid rgba(59,130,246,.15);font-weight:500}
+.p-expand{margin-top:16px;padding-top:16px;border-top:1px solid var(--border);display:none;font-size:14px;color:var(--text-body);line-height:1.9}
+.p-card.expanded .p-expand{display:block}
+.p-expand-btn{display:block;margin-top:14px;font-size:13px;color:var(--accent);cursor:none !important;background:none;border:none;font-family:inherit;font-weight:700;transition:opacity .3s}
+
+/* ===== KPI ===== */
+.kpi-section{padding:100px 0;overflow:hidden;background:var(--bg);position:relative;z-index:20}
+.kpi-track{display:flex;gap:30px;width:max-content;padding:0 48px}
+.kpi-card{width:420px;flex-shrink:0;padding:44px;position:relative}
+.kpi-title{font-size:18px;font-weight:800;margin-bottom:6px;color:#fff}
+.kpi-who{font-size:13px;color:var(--text-sub);margin-bottom:24px;font-weight:500}
+.kpi-bar-bg{height:8px;background:rgba(255,255,255,.06);border-radius:4px;overflow:hidden;margin-bottom:20px}
+.kpi-bar{height:100%;border-radius:4px;background:linear-gradient(90deg,var(--grad-start),var(--accent));width:0;box-shadow:0 0 20px var(--glow-cyan)}
+.kpi-row{display:flex;justify-content:space-between;font-size:14px;color:var(--text-body);margin-bottom:6px}
+.kpi-row strong{color:var(--accent);font-weight:700}
+.kpi-pct{font-size:52px;font-weight:900;font-family:var(--font-en);background:linear-gradient(135deg,#fff 20%,var(--accent));-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-top:16px;line-height:1}
+
+/* ===== 벤토 ===== */
+.bento-section{padding:100px 0 200px;background:var(--bg);position:relative;z-index:10}
+.bento-title{font-size:clamp(2.5rem,4.5vw,3.5rem);text-align:center;font-weight:900;margin-bottom:80px}
+.bento-grid{display:grid;grid-template-columns:repeat(4,1fr);grid-auto-rows:300px;gap:28px}
+.bento-item{border-radius:36px;padding:44px;position:relative;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;opacity:0;transform:translateY(100px)}
+.bento-item:hover{border-color:var(--border-hover);box-shadow:0 0 50px var(--glow-cyan),0 30px 80px rgba(0,0,0,.5)}
+.b-span2{grid-column:span 2;grid-row:span 2}.b-wide{grid-column:span 2}
+.bento-item .card-icon{font-size:2.8rem;margin-bottom:auto;padding:16px;background:rgba(34,211,238,.06);border:1px solid rgba(34,211,238,.15);border-radius:20px;display:inline-block;width:fit-content}
+.b-span2 .card-icon{font-size:4rem}
+.bento-item h3{font-size:1.7rem;font-weight:800;margin-bottom:14px;letter-spacing:-.02em;color:#fff}
+.b-span2 h3{font-size:2.8rem;line-height:1.15;margin-bottom:18px}
+.bento-item p{color:var(--text-body);font-size:1.05rem;line-height:1.6}
+.bg-element{position:absolute;top:-10px;right:-10px;font-size:10rem;opacity:.025;color:#fff;font-family:var(--font-en);font-weight:900;pointer-events:none}
+
+/* ===== 타임라인 ===== */
+.schedule-section{padding:100px 0 150px;position:relative}
+.schedule-title{text-align:center;font-size:clamp(2.5rem,4.5vw,3.5rem);font-weight:900;margin-bottom:80px}
+.timeline-container{position:relative;max-width:900px;margin:0 auto}
+.timeline-container::before{content:'';position:absolute;top:0;left:50%;bottom:0;width:2px;background:linear-gradient(180deg,transparent,var(--accent),var(--grad-start),transparent);transform:translateX(-50%);opacity:.6}
+.timeline-step{display:flex;justify-content:space-between;align-items:center;margin-bottom:60px;position:relative;width:100%;opacity:0;transform:translateY(50px)}
+.timeline-step:nth-child(even){flex-direction:row-reverse}
+.timeline-content{width:45%;border-radius:24px;padding:36px;position:relative;transition:transform .4s ease,border-color .4s}
+.timeline-content:hover{transform:translateY(-5px);border-color:var(--border-hover);box-shadow:0 0 30px var(--glow-cyan)}
+.timeline-dot{position:absolute;left:50%;top:50%;width:22px;height:22px;background:var(--bg);border:4px solid var(--accent);border-radius:50%;transform:translate(-50%,-50%);z-index:2;box-shadow:0 0 24px var(--accent)}
+.tl-date{font-size:1rem;font-weight:800;color:var(--accent);margin-bottom:14px;font-family:var(--font-en);display:inline-block;padding:7px 18px;background:rgba(34,211,238,.08);border-radius:50px;border:1px solid rgba(34,211,238,.15)}
+.tl-status-label{font-size:11px;padding:4px 12px;border-radius:12px;margin-left:8px;font-weight:700}
+.tl-status-label.done{background:rgba(34,211,238,.12);color:var(--accent)}
+.tl-status-label.active{background:rgba(251,191,36,.12);color:#fbbf24}
+.tl-status-label.upcoming{background:rgba(255,255,255,.06);color:var(--text-sub)}
+.timeline-content h3{font-size:1.65rem;font-weight:800;margin-bottom:12px;color:#fff}
+.timeline-content p{color:var(--text-body);font-size:1rem;line-height:1.7}
+
+/* ===== CTA ===== */
+.cta-section{padding:120px 0 160px;text-align:center;position:relative;overflow:hidden}
+.cta-bg{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:100vw;height:50vw;background:radial-gradient(ellipse at center,rgba(34,211,238,.12) 0%,rgba(59,130,246,.06) 40%,transparent 70%);filter:blur(100px);pointer-events:none;z-index:-1}
+.cta-section h2{font-size:clamp(2.5rem,5vw,4.5rem);font-weight:900;margin-bottom:24px;line-height:1.1;color:#fff}
+.cta-section>p{font-size:1.15rem;color:var(--text-body);margin-bottom:20px}
+.cta-made{font-size:13px;color:var(--text-sub);margin-top:50px}
+.magnetic-btn-wrap{display:inline-block;padding:30px}
+.cta-btn{background:linear-gradient(135deg,#fff,#e0f2fe);color:var(--bg);border:none;padding:22px 56px;font-size:1.3rem;font-weight:800;border-radius:100px;pointer-events:none;box-shadow:0 20px 50px rgba(34,211,238,.25),0 0 0 1px rgba(255,255,255,.1);position:relative;overflow:hidden;font-family:inherit;transition:box-shadow .3s}
+.magnetic-btn-wrap:hover .cta-btn{box-shadow:0 25px 60px rgba(34,211,238,.4),0 0 80px rgba(34,211,238,.15)}
+.cta-btn::before{content:'';position:absolute;top:0;left:-100%;width:100%;height:100%;background:linear-gradient(90deg,transparent,rgba(34,211,238,.15),transparent);transition:transform .6s cubic-bezier(.16,1,.3,1)}
+.magnetic-btn-wrap:hover .cta-btn::before{transform:translateX(200%)}
+
+/* 푸터 */
+.main-footer{border-top:1px solid var(--border);background:var(--footer-bg);backdrop-filter:blur(20px);padding:50px 0 30px;position:relative;z-index:10;text-align:center}
+.footer-logo{font-size:1.4rem;font-weight:800;margin-bottom:16px;color:#fff;display:inline-flex;align-items:center;gap:10px}
+.footer-info{color:var(--text-body);font-size:.95rem;margin-bottom:24px;line-height:1.8}
+.footer-info span{display:inline-block;margin:0 10px}
+.copyright{font-size:.8rem;color:var(--text-sub);font-family:var(--font-en)}
+
+/* 라이트 모드 */
+html[data-theme="light"] .p-name,html[data-theme="light"] .kpi-title,html[data-theme="light"] .timeline-content h3,html[data-theme="light"] .bento-item h3,html[data-theme="light"] .cta-section h2,html[data-theme="light"] .footer-logo{color:var(--text-main)}
+html[data-theme="light"] .hero-glow{background:radial-gradient(circle,rgba(37,99,235,.08) 0%,rgba(8,145,178,.04) 50%,transparent 70%)}
+html[data-theme="light"] .hero-glow2{background:radial-gradient(circle,rgba(124,58,237,.06),transparent 70%)}
+html[data-theme="light"] .dashboard-iframe-wrapper{box-shadow:0 60px 120px rgba(0,0,0,.15),inset 0 2px 0 rgba(255,255,255,.5)}
+html[data-theme="light"] .dashboard-header{background:rgba(0,0,0,.06)}
+html[data-theme="light"] .kpi-pct{background:linear-gradient(135deg,var(--text-main) 20%,var(--accent));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+html[data-theme="light"] .cta-btn{background:linear-gradient(135deg,var(--text-main),#1e293b);color:#fff;box-shadow:0 20px 50px rgba(0,0,0,.15)}
+html[data-theme="light"] .cursor-active .cursor-outline{background:rgba(8,145,178,.08);border-color:var(--accent)}
+html[data-theme="light"] .cursor-outline{border-color:rgba(8,145,178,.5)}
+html[data-theme="light"] .cta-bg{background:radial-gradient(ellipse at center,rgba(8,145,178,.08) 0%,rgba(37,99,235,.04) 40%,transparent 70%)}
+html[data-theme="light"] .glass-glow{mix-blend-mode:multiply;background:radial-gradient(circle at 50% 50%,rgba(0,0,0,.04),transparent 50%)}
+html[data-theme="light"] .badge{background:rgba(8,145,178,.06);border-color:rgba(8,145,178,.2)}
+html[data-theme="light"] .p-metric{background:rgba(0,0,0,.03);border-color:rgba(0,0,0,.06)}
+html[data-theme="light"] .p-tool{background:rgba(37,99,235,.06);border-color:rgba(37,99,235,.1)}
+html[data-theme="light"] .kpi-bar{box-shadow:0 0 12px var(--glow-cyan)}
+html[data-theme="light"] .timeline-dot{background:var(--bg);box-shadow:0 0 16px var(--accent)}
+html[data-theme="light"] .bg-element{color:#000}
+html[data-theme="light"] .typing-cursor{background:var(--accent);box-shadow:0 0 8px var(--accent)}
+
+/* 테마 토글 */
+.theme-toggle{position:fixed;top:24px;right:32px;z-index:9997;width:52px;height:28px;border-radius:50px;border:1px solid var(--border);background:var(--bg-card);backdrop-filter:blur(12px);cursor:none !important;display:flex;align-items:center;padding:3px;transition:all .4s}
+.theme-toggle:hover{border-color:var(--accent)}
+.theme-toggle-dot{width:22px;height:22px;border-radius:50%;background:var(--accent);transition:transform .4s cubic-bezier(.16,1,.3,1);display:flex;align-items:center;justify-content:center;font-size:12px}
+html[data-theme="light"] .theme-toggle-dot{transform:translateX(24px)}
+
+@media(max-width:1024px){
+  .p-grid{grid-template-columns:repeat(2,1fr);padding:0 24px}
+  .bento-grid{grid-template-columns:repeat(2,1fr);grid-auto-rows:280px}
+  .b-span2{grid-column:span 2;grid-row:span 1}.b-span2 h3{font-size:2rem}
+  .stats{flex-wrap:wrap;gap:16px}.stat-item{min-width:calc(50% - 12px)}
+  .kpi-card{width:340px}.dashboard-3d-container{height:60vh}
+}
+@media(max-width:768px){
+  .hero h1{font-size:clamp(2.2rem,9vw,3.5rem)}
+  .stats{flex-direction:column;max-width:360px;gap:12px}.stat-item{min-width:100%}
+  .p-grid{grid-template-columns:1fr;padding:0 16px}
+  .bento-grid{display:flex;flex-direction:column}.bento-item{min-height:250px}
+  .b-span2 h3{font-size:1.6rem}
+  .timeline-container::before{left:30px}
+  .timeline-step{flex-direction:column !important;align-items:flex-end}
+  .timeline-content{width:calc(100% - 70px);margin-bottom:30px}
+  .timeline-dot{left:30px;top:40px;transform:translate(-50%,0)}
+  .kpi-card{width:300px}.marquee-bg{font-size:28vw}.container{padding:0 20px}
+  .dashboard-section{padding:100px 0}.dashboard-3d-container{height:50vh;padding:0 20px}
+  body,*{cursor:auto !important}.cursor-dot,.cursor-outline,.noise,#trailCanvas{display:none}
+}
+</style>
+</head>
+<body>
+
+<div class="noise"></div>
+<button class="theme-toggle" id="themeToggle" title="다크/라이트 모드 전환">
+  <div class="theme-toggle-dot" id="themeDot">🌙</div>
+</button>
+<div class="cursor-dot"></div>
+<div class="cursor-outline"></div>
+<canvas id="nodeCanvas"></canvas>
+<canvas id="trailCanvas"></canvas>
+<div class="marquee-bg">SEJONG AI INNOVATION 2026 &mdash; SEJONG AI INNOVATION 2026 &mdash; SEJONG AI INNOVATION 2026 &mdash; </div>
+
+<main>
+
+<!-- ===== 히어로 ===== -->
+<section class="hero container">
+  <div class="hero-glow"></div>
+  <div class="hero-glow2"></div>
+  <div class="badge-wrapper magnetic" data-strength="30">
+    <div class="badge"><span class="dot"></span> 2026 AI 행정혁신 액션러닝</div>
+  </div>
+  <h1 id="hero-title">
+    <span id="typingText" class="text-gradient"></span><span class="typing-cursor"></span><br>
+    <span class="text-gradient">세종시의 내일</span>
+  </h1>
+  <p id="hero-desc">공무원 17명이 직접 만드는 업무 자동화.<br>AI 코딩 도구로만 구현 가능한 인터랙티브 대시보드입니다.</p>
+  <div class="stats" id="stats">
+    <div class="stat-item glow-card" data-strength="15"><div class="glass-glow"></div><div class="slot-container" id="slot1"></div><div class="stat-label">참가 공무원</div><div class="stat-sublabel font-en">Persons</div></div>
+    <div class="stat-item glow-card" data-strength="15"><div class="glass-glow"></div><div class="slot-container" id="slot2"></div><div class="stat-label">밀착 코칭</div><div class="stat-sublabel font-en">Weeks</div></div>
+    <div class="stat-item glow-card" data-strength="15"><div class="glass-glow"></div><div class="slot-container" id="slot3"></div><div class="stat-label">자동화 과제</div><div class="stat-sublabel font-en">Projects</div></div>
+    <div class="stat-item glow-card" data-strength="15"><div class="glass-glow"></div><div class="slot-container" id="slot4"></div><div class="stat-label">월간 절감</div><div class="stat-sublabel font-en">Hours saved</div></div>
+  </div>
+</section>
+
+<!-- ===== 3D 대시보드 스크롤텔링 ===== -->
+<section class="dashboard-section">
+  <div class="pin-wrapper">
+    <div class="dash-title-wrap">
+      <h2>실시간 <span class="text-gradient">혁신 현황</span></h2>
+      <p>스크롤하면 대시보드가 눈앞에 펼쳐집니다</p>
+    </div>
+    <div class="dashboard-3d-container">
+      <div class="dashboard-iframe-wrapper">
+        <div class="dashboard-header">
+          <div class="window-dot dot-r"></div>
+          <div class="window-dot dot-y"></div>
+          <div class="window-dot dot-g"></div>
+        </div>
+        <iframe src="https://sung-ho-oh.github.io/Sejong_student/" class="dashboard-iframe" title="Dashboard" loading="lazy"></iframe>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== 참가자 대시보드 ===== -->
+<section class="participants-section container" id="participants">
+  <div class="section-title-wrap">
+    <h2>참가자 <span class="text-gradient">현황 대시보드</span></h2>
+    <p>17명의 공무원이 12개 자동화 과제에 도전합니다</p>
+  </div>
+  <div class="filter-bar">
+    <button class="filter-btn active" data-filter="all">전체 <span class="font-en" style="opacity:.6">(17)</span></button>
+    <button class="filter-btn" data-filter="oh">오성호 코치 <span class="font-en" style="opacity:.6">(8)</span></button>
+    <button class="filter-btn" data-filter="song">송동근 코치 <span class="font-en" style="opacity:.6">(9)</span></button>
+  </div>
+  <div class="p-grid" id="pGrid"></div>
+</section>
+
+<!-- ===== KPI ===== -->
+<section class="kpi-section" id="kpi">
+  <div class="container"><h2 class="schedule-title">기대 성과 <span class="text-gradient">Impact</span></h2></div>
+  <div class="kpi-track" id="kpiTrack"></div>
+</section>
+
+<!-- ===== 벤토 ===== -->
+<section class="bento-section container" id="bento">
+  <h2 class="bento-title">핵심 <span class="text-gradient">혁신 과제</span></h2>
+  <div class="bento-grid">
+    <div class="bento-item glow-card b-span2"><div class="glass-glow"></div><div class="bg-element">Auto</div><span class="card-icon">⚡</span><h3>업무자동화<br>RPA &amp; AI</h3><p>시간외근무 계산, 서류 2,500건 분류, 지원금 산정 — 반복 업무를 GAS와 AI로 완전 자동화합니다.</p></div>
+    <div class="bento-item glow-card b-wide"><div class="glass-glow"></div><div class="bg-element">Tool</div><span class="card-icon">🛠️</span><h3>AI 맞춤도구</h3><p>Gemini Gems + NotebookLM으로 부서별 맞춤 AI 파이프라인.</p></div>
+    <div class="bento-item glow-card"><div class="glass-glow"></div><div class="bg-element">Data</div><span class="card-icon">📊</span><h3>데이터행정</h3><p>10년치 분산 엑셀을 통합 DB로.</p></div>
+    <div class="bento-item glow-card"><div class="glass-glow"></div><div class="bg-element">Safe</div><span class="card-icon">🛡️</span><h3>안전한 AI</h3><p>개인정보 보호 최우선 프로세스.</p></div>
+    <div class="bento-item glow-card b-wide"><div class="glass-glow"></div><div class="bg-element">Talk</div><span class="card-icon">🤝</span><h3>시민소통 &amp; AI 상담</h3><p>창업지원, 개발행위허가, 고용정책 — AI가 전문 상담을 대신합니다.</p></div>
+    <div class="bento-item glow-card b-wide"><div class="glass-glow"></div><div class="bg-element">Edu</div><span class="card-icon">🎓</span><h3>밀착 실전교육</h3><p>실제 업무 데이터로 직접 솔루션을 기획하는 3주 액션러닝.</p></div>
+  </div>
+</section>
+
+<!-- ===== 타임라인 ===== -->
+<section class="schedule-section container" id="timeline">
+  <h2 class="schedule-title">3주 <span class="text-gradient">Action Learning</span></h2>
+  <div class="timeline-container" id="timelineEl"></div>
+</section>
+
+<!-- ===== CTA ===== -->
+<section class="cta-section container">
+  <div class="cta-bg"></div>
+  <h2>패러다임의 차이,<br><span class="text-gradient">지금 경험하세요</span></h2>
+  <p>AI는 먼 미래가 아닙니다. 오늘 내 업무에서 시작됩니다.</p>
+  <div class="magnetic-btn-wrap magnetic" data-strength="50">
+    <button class="cta-btn" onclick="document.getElementById('participants').scrollIntoView({behavior:'smooth'})">대시보드 보기</button>
+  </div>
+  <p class="cta-made">Made with Claude Code &amp; Antigravity &mdash; Gemini Canvas로는 만들 수 없는 페이지</p>
+</section>
+
+</main>
+
+<footer class="main-footer">
+  <div class="container">
+    <div class="footer-logo">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M12 2L2 7L12 12L22 7L12 2Z" stroke="#22d3ee" stroke-width="2" stroke-linecap="round"/><path d="M2 17L12 22L22 17" stroke="#22d3ee" stroke-width="2" stroke-linecap="round"/><path d="M2 12L12 17L22 12" stroke="#3b82f6" stroke-width="2" stroke-linecap="round"/></svg>
+      세종시 AI 행정혁신
+    </div>
+    <div class="footer-info"><span>주최: 세종특별자치시</span> | <span>주관: 세종창조경제혁신센터</span></div>
+    <p class="copyright">&copy; 2026 Sejong City AI Action Learning. All rights reserved.</p>
+  </div>
+</footer>
+
+<script>
+// ===== 데이터 (17명 완전) =====
+const participants = [
+  {id:1,name:'이동준',org:'세종연구원',dept:'교육연수센터',task:'월간 교육 홍보 소식지 제작 자동화',status:'submitted',coach:'oh',tools:['NotebookLM','Gems'],asIs:'480분/건',toBe:'90분/건',pct:81,note:'과제계획서 완성도 매우 높음. NotebookLM에 기존 소식지+만족도 데이터 업로드 → Gems로 기사 초안 자동 생성'},
+  {id:2,name:'권최남',org:'세종시청',dept:'건설산업과',task:'신기술 적용 검토 보고서 자동 초안 생성',status:'pivot',coach:'oh',tools:['NotebookLM','Gems'],asIs:'-',toBe:'-',pct:0,note:'원래 과제(신소재 확산 방안)는 정책 과제. 피벗: 건축 인허가 검토 보고서 자동화로 전환'},
+  {id:3,name:'곽민석',org:'세종테크노파크',dept:'기업지원팀',task:'기업지원 사업 신청서류 요건검토 자동화',status:'incomplete',coach:'oh',tools:['NotebookLM','Gems'],asIs:'미측정',toBe:'미측정',pct:0,note:'Gems 설계 적절하나 Before 데이터 미측정이 급선무'},
+  {id:4,name:'박소영',org:'세종도시교통공사',dept:'경영지원팀',task:'ERP 시간외근무 데이터 자동 처리 (90% 자동화)',status:'submitted',coach:'oh',tools:['GAS','NotebookLM'],asIs:'180분/월',toBe:'15분/월',pct:91,note:'GAS로 주별12h/월별38h 절사, 수요일 증빙, 심야구분 등 7가지 규정 자동 적용'},
+  {id:5,name:'김유진·이지영',org:'세종시사회서비스원',dept:'여성가족팀',task:'난자동결 시술비용 지원금 자동 산정',status:'joint',coach:'oh',tools:['NotebookLM','Gems'],asIs:'180분/건',toBe:'10분/건',pct:94,note:'2인 공동과제. 의료 전문용어 이해가 핵심 병목. NotebookLM에 시술 지침+용어사전 업로드'},
+  {id:6,name:'박소영B',org:'세종도시교통공사',dept:'교통기획팀',task:'누리콜 운행데이터 분석 보고서 자동 생성',status:'pivot',coach:'oh',tools:['NotebookLM','Canvas'],asIs:'-',toBe:'-',pct:0,note:'원래 과제(AI 최적배차)는 범위 초과. 피벗: 데이터 분석보고서 + Canvas 대시보드'},
+  {id:7,name:'홍성돈',org:'세종시청',dept:'농업정책과',task:'농지 실태조사 보고서 자동 작성',status:'pivot',coach:'oh',tools:['NotebookLM','Gems'],asIs:'60분/필지',toBe:'-',pct:0,note:'원래 과제(AI 영상분석)는 도구 범위 밖. 피벗: 필지별 보고서 자동 생성'},
+  {id:8,name:'조성구',org:'세종창조경제혁신센터',dept:'창업지원팀',task:'접수서류 평가 준비 All-in-One 자동화',status:'submitted',coach:'oh',tools:['GAS','Gems'],asIs:'6명×5일',toBe:'자동화',pct:95,note:'GAS: 2,500명 폴더 자동 생성+파일 분류 / Gems: 기획안·보고서 초안 자동 생성'},
+  {id:9,name:'양영호',org:'세종시설공단',dept:'기획혁신처',task:'용역 발주 전 내부 사전검토 자동화',status:'pivot',coach:'song',tools:['NotebookLM','Gems'],asIs:'6개월/건',toBe:'사전검토 1주',pct:0,note:'원래 과제(원가산정 용역 대체)는 비현실적. 피벗: 내부 사전검토 보고서 AI 자동 생성'},
+  {id:10,name:'김가영',org:'세종시문화관광재단',dept:'예술지원팀',task:'예술지원사업 10년 통합 DB 구축',status:'submitted',coach:'song',tools:['Sheets','NotebookLM'],asIs:'100분/건',toBe:'10분/건',pct:90,note:'10년치 분산 엑셀을 구글시트에 통합 → NotebookLM으로 인사이트 자동 도출'},
+  {id:11,name:'최윤범',org:'세종시청',dept:'자치행정과',task:'업무 자동화 가능성 진단기 개발',status:'submitted',coach:'song',tools:['Gems','Canvas'],asIs:'수작업',toBe:'자동 진단',pct:80,note:'Gems 페르소나로 업무 프로세스 입력 → 자동화 가능성 자동 진단'},
+  {id:12,name:'권혁준',org:'세종창조경제혁신센터',dept:'창업보육팀',task:'창업지원 AI 상담 도우미 구축',status:'submitted',coach:'song',tools:['NotebookLM','Gems'],asIs:'60분/건',toBe:'10분/건',pct:83,note:'창업지원 규정·사례 NotebookLM → Gems로 맞춤 상담 자동 생성'},
+  {id:13,name:'윤재만',org:'세종시청',dept:'정보통신과',task:'정보시스템 운영 현황 자동 보고서',status:'incomplete',coach:'song',tools:['NotebookLM','Gems'],asIs:'미측정',toBe:'미측정',pct:0,note:'시스템 운영 데이터 → 월간 보고서 초안 자동 생성'},
+  {id:14,name:'오승배',org:'세종시청',dept:'건축과',task:'개발행위허가 용도제한 AI 검토기',status:'submitted',coach:'song',tools:['NotebookLM','Canvas'],asIs:'120분/건',toBe:'15분/건',pct:87,note:'용도지역별 허가 기준 NotebookLM → Canvas HTML 인터랙티브 검토 도구'},
+  {id:15,name:'음나래',org:'세종창조경제혁신센터',dept:'기업지원팀',task:'기업 지원사업 매칭 자동화',status:'incomplete',coach:'song',tools:['NotebookLM','Gems'],asIs:'미측정',toBe:'미측정',pct:0,note:'다양한 지원사업 공고 업로드 → 기업 특성별 사업 자동 매칭'},
+  {id:16,name:'박지현',org:'세종시청',dept:'일자리정책과',task:'고용지원 정책 Q&A 자동 응답',status:'incomplete',coach:'song',tools:['NotebookLM','Gems'],asIs:'미측정',toBe:'미측정',pct:0,note:'고용지원 정책 자료 업로드 → 시민 질의 자동 응답 초안'},
+  {id:17,name:'강민준',org:'세종시청',dept:'복지정책과',task:'복지급여 수급자 안내문 자동 생성',status:'incomplete',coach:'song',tools:['NotebookLM','Gems'],asIs:'미측정',toBe:'미측정',pct:0,note:'복지급여 제도별 안내문 업로드 → 수급자 유형별 맞춤 안내 초안 자동 생성. 과제계획서 보완 진행중.'},
+];
+
+const kpiData = [
+  {title:'ERP 시간외근무 자동계산',who:'박소영 · 세종도시교통공사',before:'180분/월',after:'15분/월',pct:91},
+  {title:'접수서류 평가 자동분류',who:'조성구 · 세종창조경제혁신센터',before:'6명×5일',after:'45분',pct:95},
+  {title:'교육 홍보 소식지 제작',who:'이동준 · 세종연구원',before:'480분/건',after:'90분/건',pct:81},
+  {title:'난자동결 지원금 산정',who:'김유진·이지영 · 세종시사회서비스원',before:'180분/건',after:'10분/건',pct:94},
+  {title:'예술지원사업 DB 활용',who:'김가영 · 세종시문화관광재단',before:'100분/건',after:'10분/건',pct:90},
+  {title:'개발행위허가 AI 검토',who:'오승배 · 세종시청 건축과',before:'120분/건',after:'15분/건',pct:87},
+  {title:'창업지원 AI 상담',who:'권혁준 · 세종창조경제혁신센터',before:'60분/건',after:'10분/건',pct:83},
+  {title:'업무자동화 가능성 진단',who:'최윤범 · 세종시청',before:'수작업 분석',after:'자동 진단',pct:80},
+];
+
+const timelineData = [
+  {date:'DAY 1 | 3월 6일',title:'AI 리터러시 & 과제 발굴',desc:'생성형 AI 이해, Gemini·NotebookLM 소개, 부서별 페인포인트 분석 워크숍.',status:'done'},
+  {date:'DAY 2 | 3월 13일',title:'1차 집중 코칭',desc:'과제 확정, AI 도구 매핑, 과제계획서 작성. 맞춤형 프롬프트 엔지니어링 실습.',status:'done'},
+  {date:'DAY 3 | 3월 20일',title:'2차 심화 코칭',desc:'프로토타입 개발 가속화. 실제 업무 데이터 연동, GAS/Canvas 실습, 결과물 고도화.',status:'active'},
+  {date:'DAY 4 | 3월 27일',title:'최종 시연 & 성과 공유',desc:'12개 과제 완성 데모 시연, 업무 적용 계획 발표, 전 부서 기술 확산 세션.',status:'upcoming'},
+];
+
+// ===== 렌더링 =====
+function renderParticipants(filter){
+  const grid=document.getElementById('pGrid');grid.innerHTML='';
+  const filtered=filter==='all'?participants:participants.filter(p=>p.coach===filter);
+  const statusMap={submitted:'제출 완료',incomplete:'보완 필요',pivot:'과제 재설정',joint:'공동과제'};
+  filtered.forEach(p=>{
+    const card=document.createElement('div');card.className='p-card glow-card';
+    card.innerHTML=`<div class="glass-glow"></div>
+      <div class="p-card-header"><span class="p-card-num">#${String(p.id).padStart(2,'0')}</span><span class="p-status ${p.status}">${statusMap[p.status]}</span></div>
+      <div class="p-name">${p.name}</div><div class="p-org">${p.org} · ${p.dept}</div>
+      <div class="p-task">${p.task}</div>
+      ${p.pct>0?`<div class="p-metrics"><span class="p-metric">AS-IS <strong>${p.asIs}</strong></span><span class="p-metric">→ TO-BE <strong>${p.toBe}</strong></span><span class="p-metric">감축 <strong>-${p.pct}%</strong></span></div>`:''}
+      <div class="p-tools">${p.tools.map(t=>`<span class="p-tool">${t}</span>`).join('')}</div>
+      <button class="p-expand-btn" onclick="this.closest('.p-card').classList.toggle('expanded');this.textContent=this.closest('.p-card').classList.contains('expanded')?'접기 ▲':'코칭 노트 ▼'">코칭 노트 ▼</button>
+      <div class="p-expand">${p.note}</div>`;
+    grid.appendChild(card);
+  });
+  gsap.fromTo('#pGrid .p-card',{y:100,opacity:0,rotationX:8,scale:.92},{y:0,opacity:1,rotationX:0,scale:1,duration:1,stagger:.07,ease:'power3.out',delay:.1,transformPerspective:1000});
+  initCardTilt();updateCursorTargets();
+}
+
+function renderKPI(){
+  const track=document.getElementById('kpiTrack');
+  kpiData.forEach(k=>{
+    const card=document.createElement('div');card.className='kpi-card glow-card';
+    card.innerHTML=`<div class="glass-glow"></div><div class="kpi-title">${k.title}</div><div class="kpi-who">${k.who}</div><div class="kpi-bar-bg"><div class="kpi-bar" data-pct="${k.pct}"></div></div><div class="kpi-row"><span>Before: ${k.before}</span><span>After: <strong>${k.after}</strong></span></div><div class="kpi-pct">-${k.pct}%</div>`;
+    track.appendChild(card);
+  });
+}
+
+function renderTimeline(){
+  const el=document.getElementById('timelineEl');
+  const sl={done:'완료',active:'진행중',upcoming:'예정'};
+  timelineData.forEach(t=>{
+    const step=document.createElement('div');step.className='timeline-step';
+    step.innerHTML=`<div class="timeline-content glow-card"><div class="tl-date">${t.date}<span class="tl-status-label ${t.status}">${sl[t.status]}</span></div><h3>${t.title}</h3><p>${t.desc}</p></div><div class="timeline-dot"></div><div style="width:45%"></div>`;
+    el.appendChild(step);
+  });
+}
+
+renderParticipants('all');renderKPI();renderTimeline();
+
+document.querySelectorAll('.filter-btn').forEach(btn=>{
+  btn.addEventListener('click',()=>{
+    document.querySelectorAll('.filter-btn').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');renderParticipants(btn.dataset.filter);
+  });
+});
+
+// ===== 테마 토글 =====
+const themeToggle=document.getElementById('themeToggle');
+const themeDot=document.getElementById('themeDot');
+let isDark=true;
+themeToggle.addEventListener('click',()=>{
+  isDark=!isDark;
+  document.documentElement.setAttribute('data-theme',isDark?'dark':'light');
+  themeDot.textContent=isDark?'🌙':'☀️';
+});
+
+// ===== GSAP + Lenis =====
+gsap.registerPlugin(ScrollTrigger);
+const lenis=new Lenis({duration:1.2,easing:t=>Math.min(1,1.001-Math.pow(2,-10*t)),smooth:true,mouseMultiplier:1,smoothTouch:false,touchMultiplier:2});
+lenis.on('scroll',ScrollTrigger.update);
+gsap.ticker.add(time=>{lenis.raf(time*1000)});gsap.ticker.lagSmoothing(0);
+
+// ===== 커서 =====
+const cursorDot=document.querySelector('.cursor-dot'),cursorOutline=document.querySelector('.cursor-outline');
+let mouseX=innerWidth/2,mouseY=innerHeight/2,outX=mouseX,outY=mouseY;
+function updateCursorTargets(){
+  document.querySelectorAll('a,button,.glow-card,.badge-wrapper,.filter-btn,.timeline-content,.p-expand-btn').forEach(el=>{
+    el.addEventListener('mouseenter',()=>document.body.classList.add('cursor-active'));
+    el.addEventListener('mouseleave',()=>document.body.classList.remove('cursor-active'));
+  });
+}
+updateCursorTargets();
+window.addEventListener('mousemove',e=>{mouseX=e.clientX;mouseY=e.clientY;gsap.set(cursorDot,{x:mouseX,y:mouseY})});
+gsap.ticker.add(()=>{outX+=(mouseX-outX)*.15;outY+=(mouseY-outY)*.15;gsap.set(cursorOutline,{x:outX,y:outY})});
+
+// ===== 마우스 트레일 (파티클) =====
+const trailCanvas=document.getElementById('trailCanvas');
+const tCtx=trailCanvas.getContext('2d');
+function resizeTrail(){trailCanvas.width=innerWidth;trailCanvas.height=innerHeight}
+window.addEventListener('resize',resizeTrail);resizeTrail();
+let trails=[];
+window.addEventListener('mousemove',e=>{
+  for(let i=0;i<3;i++){
+    trails.push({x:e.clientX+(Math.random()-.5)*8,y:e.clientY+(Math.random()-.5)*8,size:Math.random()*3+1,alpha:1,color:Math.random()>.5?'34,211,238':'59,130,246'});
+  }
+});
+function animateTrail(){
+  tCtx.clearRect(0,0,trailCanvas.width,trailCanvas.height);
+  for(let i=trails.length-1;i>=0;i--){
+    const t=trails[i];
+    t.alpha-=.025;t.size*=.97;t.y-=.5;
+    if(t.alpha<=0){trails.splice(i,1);continue;}
+    tCtx.beginPath();tCtx.arc(t.x,t.y,t.size,0,Math.PI*2);
+    tCtx.fillStyle=`rgba(${t.color},${t.alpha})`;tCtx.fill();
+  }
+  requestAnimationFrame(animateTrail);
+}
+animateTrail();
+
+// ===== 마그네틱 =====
+document.querySelectorAll('.magnetic').forEach(elem=>{
+  const inner=elem.children[0],str=parseFloat(elem.dataset.strength)||40;
+  const xTo=gsap.quickTo(inner,"x",{duration:.6,ease:"elastic.out(1,0.3)"}),yTo=gsap.quickTo(inner,"y",{duration:.6,ease:"elastic.out(1,0.3)"});
+  elem.addEventListener("mousemove",e=>{const r=elem.getBoundingClientRect();xTo((e.clientX-r.left-r.width/2)*(str/100));yTo((e.clientY-r.top-r.height/2)*(str/100))});
+  elem.addEventListener("mouseleave",()=>{xTo(0);yTo(0)});
+});
+
+// ===== 3D 틸트 =====
+function initCardTilt(){
+  document.querySelectorAll('.glow-card').forEach(card=>{
+    const glow=card.querySelector('.glass-glow');
+    card.addEventListener('mousemove',e=>{
+      const r=card.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;
+      gsap.to(card,{rotationX:((y-r.height/2)/r.height)*-8,rotationY:((x-r.width/2)/r.width)*8,transformPerspective:1000,scale:1.03,duration:.4,ease:"power2.out"});
+      if(glow)glow.style.background=`radial-gradient(circle at ${x}px ${y}px,rgba(255,255,255,0.12),transparent 60%)`;
+    });
+    card.addEventListener('mouseleave',()=>{gsap.to(card,{rotationX:0,rotationY:0,scale:1,duration:.8,ease:"elastic.out(1,0.3)"})});
+  });
+}
+initCardTilt();
+
+// ===== Canvas 노드 네트워크 =====
+const cv=document.getElementById('nodeCanvas'),cx=cv.getContext('2d');let nds=[];
+function rsz(){cv.width=innerWidth;cv.height=innerHeight}addEventListener('resize',rsz);rsz();
+class Nd{constructor(){this.x=Math.random()*cv.width;this.y=Math.random()*cv.height;this.s=Math.random()*2.2+.5;this.vx=(Math.random()-.5)*.5;this.vy=(Math.random()-.5)*.5}update(){this.x+=this.vx;this.y+=this.vy;if(this.x<0||this.x>cv.width)this.vx*=-1;if(this.y<0||this.y>cv.height)this.vy*=-1}}
+for(let i=0;i<90;i++)nds.push(new Nd());
+let _nc='34,211,238',_nl='255,255,255';
+setInterval(()=>{const cs=getComputedStyle(document.documentElement);_nc=cs.getPropertyValue('--node-color').trim()||'34,211,238';_nl=cs.getPropertyValue('--node-line').trim()||'255,255,255'},500);
+function drawNodes(){
+  cx.clearRect(0,0,cv.width,cv.height);
+  const px=(mouseX-innerWidth/2)*.05,py=(mouseY-innerHeight/2)*.05;
+  for(let i=0;i<nds.length;i++){
+    nds[i].update();const nx=nds[i].x-px,ny=nds[i].y-py;
+    cx.fillStyle=`rgba(${_nc},0.55)`;cx.beginPath();cx.arc(nx,ny,nds[i].s,0,Math.PI*2);cx.fill();
+    const dm=Math.hypot(mouseX-nx,mouseY-ny);
+    if(dm<220){cx.beginPath();cx.strokeStyle=`rgba(${_nc},${.18-dm/1400})`;cx.lineWidth=.8;cx.moveTo(nx,ny);cx.lineTo(mouseX,mouseY);cx.stroke()}
+    for(let j=i+1;j<nds.length;j++){const x2=nds[j].x-px,y2=nds[j].y-py,d=Math.hypot(nx-x2,ny-y2);if(d<160){cx.beginPath();cx.strokeStyle=`rgba(${_nl},${.07-d/2500})`;cx.lineWidth=.5;cx.moveTo(nx,ny);cx.lineTo(x2,y2);cx.stroke()}}
+  }
+}
+gsap.ticker.add(drawNodes);
+
+// ===== 타이핑 애니메이션 =====
+const typingEl=document.getElementById('typingText');
+const phrases=['AI로 바꾸는','자동화로 혁신하는','데이터로 이끄는','기술로 앞서가는'];
+let phraseIndex=0,charIndex=0,isDeleting=false;
+function typeLoop(){
+  const current=phrases[phraseIndex];
+  if(!isDeleting){typingEl.textContent=current.substring(0,charIndex+1);charIndex++;if(charIndex===current.length){isDeleting=true;setTimeout(typeLoop,2000);return;}}
+  else{typingEl.textContent=current.substring(0,charIndex-1);charIndex--;if(charIndex===0){isDeleting=false;phraseIndex=(phraseIndex+1)%phrases.length;}}
+  setTimeout(typeLoop,isDeleting?40:80);
+}
+
+// ===== 히어로 시퀀스 =====
+const tlS=gsap.timeline({delay:.2});
+tlS.from('.badge-wrapper',{y:30,opacity:0,duration:1,ease:'power3.out'})
+  .to('#hero-title',{y:0,opacity:1,duration:1.2,ease:'power4.out',onComplete:()=>setTimeout(typeLoop,300)},"-=.6")
+  .to('#hero-desc',{y:0,opacity:1,duration:1,ease:'power3.out'},"-=.8")
+  .to('#stats',{y:0,opacity:1,duration:1,ease:'power3.out',onComplete:runSlots},"-=.5");
+
+function runSlots(){
+  [{id:'slot1',num:17},{id:'slot2',num:3},{id:'slot3',num:12},{id:'slot4',num:150}].forEach(s=>{
+    const c=document.getElementById(s.id),w=document.createElement('div');w.className='slot-numbers';
+    for(let i=0;i<30;i++){const d=document.createElement('div');d.className='slot-num';d.innerText=Math.floor(Math.random()*(s.num>100?999:99));w.appendChild(d)}
+    const f=document.createElement('div');f.className='slot-num';f.innerText=s.num;w.appendChild(f);c.appendChild(w);
+    gsap.to(w,{y:-(30*80),duration:2.5+Math.random()*.8,ease:"power4.inOut"});
+  });
+}
+
+// ===== 마키 =====
+gsap.to('.marquee-bg',{xPercent:-33,ease:"none",scrollTrigger:{trigger:"body",start:"top top",end:"bottom bottom",scrub:1}});
+
+// ===== 3D 대시보드 스크롤텔링 =====
+const dashTl=gsap.timeline({scrollTrigger:{trigger:".pin-wrapper",start:"top top",end:"+=150vh",pin:true,scrub:1,anticipatePin:1}});
+dashTl.to('.dashboard-iframe-wrapper',{rotationX:0,rotationZ:0,y:0,scale:1.02,opacity:1,boxShadow:"0 30px 80px rgba(0,0,0,0.6), 0 0 60px rgba(34,211,238,0.1)",ease:"none"})
+  .to('.dash-title-wrap',{opacity:0,scale:1.5,y:-120,ease:"none"},"<");
+
+// ===== KPI 수평 스크롤 =====
+gsap.to('#kpiTrack',{x:()=>-(document.getElementById('kpiTrack').scrollWidth-innerWidth+80),ease:"none",scrollTrigger:{trigger:'.kpi-section',start:'top top',end:'+=250%',pin:true,scrub:1,anticipatePin:1,onUpdate:s=>{if(s.progress>.05)document.querySelectorAll('.kpi-bar').forEach(b=>{b.style.width=b.dataset.pct+'%'})}}});
+
+// ===== 벤토 =====
+gsap.utils.toArray('.bento-item').forEach((item,i)=>{gsap.to(item,{scrollTrigger:{trigger:'.bento-grid',start:'top 80%'},y:0,opacity:1,duration:1.2,ease:'power3.out',delay:i*.12})});
+
+// ===== 타임라인 =====
+gsap.utils.toArray('.timeline-step').forEach(step=>{gsap.to(step,{scrollTrigger:{trigger:step,start:'top 85%'},y:0,opacity:1,duration:1.2,ease:'power3.out'})});
+
+// ===== CTA =====
+gsap.from('.cta-section h2',{scrollTrigger:{trigger:'.cta-section',start:'top 80%'},y:80,opacity:0,duration:1.4,ease:'power3.out'});
+gsap.from('.cta-section>p',{scrollTrigger:{trigger:'.cta-section',start:'top 80%'},y:50,opacity:0,duration:1,ease:'power3.out',delay:.2});
+</script>
+</body>
+</html>
